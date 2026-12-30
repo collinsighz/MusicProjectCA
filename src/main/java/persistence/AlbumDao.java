@@ -1,3 +1,4 @@
+
 package persistence;
 
 import entities.Album;
@@ -16,7 +17,7 @@ public interface AlbumDao {
      * Retrieves albums belonging to a particular artist.
      *
      * @param artistId the artist ID
-     * @return a list of albums by the artist
+     * @return a list of albums by the artist, or an empty list if none exist
      */
     List<Album> getAlbumsByArtistId(int artistId);
 
@@ -24,7 +25,15 @@ public interface AlbumDao {
      * Finds an album by its ID.
      *
      * @param albumId the album ID
-     * @return the album if found, otherwise empty
+     * @return an Optional containing the album if found, otherwise empty
      */
     Optional<Album> getAlbumById(int albumId);
+
+    /**
+     * Searches for albums whose titles contain the supplied text.
+     *
+     * @param title the text to search for in album titles
+     * @return a list of matching albums, or an empty list if no matches exist
+     */
+    List<Album> searchAlbumsByTitle(String title);
 }

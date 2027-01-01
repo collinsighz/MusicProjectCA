@@ -1,3 +1,4 @@
+
 package persistence;
 
 import entities.Album;
@@ -32,7 +33,7 @@ public class AlbumDaoImpl implements AlbumDao {
      * Retrieves albums belonging to a particular artist.
      *
      * @param artistId the artist ID
-     * @return a list of albums by the artist
+     * @return a list of albums by the artist, or an empty list if none exist
      */
     @Override
     public List<Album> getAlbumsByArtistId(int artistId) {
@@ -71,7 +72,7 @@ public class AlbumDaoImpl implements AlbumDao {
      * Finds an album using its ID.
      *
      * @param albumId the album ID
-     * @return the album if found, otherwise empty
+     * @return an Optional containing the album if found, otherwise empty
      */
     @Override
     public Optional<Album> getAlbumById(int albumId) {
@@ -92,6 +93,7 @@ public class AlbumDaoImpl implements AlbumDao {
                 if (resultSet.next()) {
                     return Optional.of(mapAlbum(resultSet));
                 }
+
                 return Optional.empty();
             }
 
@@ -102,6 +104,49 @@ public class AlbumDaoImpl implements AlbumDao {
         } finally {
             connector.freeConnection();
         }
+    }
+
+    /**
+     * Searches for albums whose titles contain the supplied text.
+     *
+     * @param title the text to search for in album titles
+     * @return a list of matching albums, or an empty list if no matches exist
+     */
+    @Override
+    public List<Album> searchAlbumsByTitle(String title) {
+        List<Album> albums = new ArrayList<>();
+
+        if (title == null || title.isBlank()) {
+            return albums;
+        }
+
+        String sql = "SELECT album_id, artist_id, album_title, release_date, description "
+                + "FROM albums WHERE album_title LIKE ? ORDER BY album_title";
+
+        Connection connection = connector.getConnection();
+
+        if (connection == null) {
+            System.out.println("Could not connect to the database.");
+            return albums;
+        }
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, "%" + title.trim() + "%");
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    albums.add(mapAlbum(resultSet));
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Could not search albums: " + e.getMessage());
+
+        } finally {
+            connector.freeConnection();
+        }
+
+        return albums;
     }
 
     /**
